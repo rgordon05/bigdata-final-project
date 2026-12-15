@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+{% if search %}
+<h1>Search messages</h1>
+<form class="row" action="/search"><input name="query" type="search" maxlength="200" placeholder="Try baseball" value="{{ q }}"><button class="primary">Search</button></form>
+{% if hint %}<p>Did you mean <a href="/search?query={{ hint|urlencode }}">{{ hint }}</a>?</p>{% endif %}
+{% if q %}<p>Most relevant results for <strong>{{ q }}</strong></p>{% endif %}
+{% else %}<h1>Latest messages</h1>{% endif %}
+{% for row in rows %}
+<article>
+<div class="row"><strong>@{{ row.username }}</strong><time>{{ row.created_at.strftime('%b %d, %Y · %H:%M:%S %Z') }}</time></div>
+<p>{% if search %}{{ row.text|forceescape|replace('__B__','<mark>'|safe)|replace('__E__','</mark>'|safe) }}{% else %}{{ row.text }}{% endif %}</p>
+</article>
+{% else %}{% if q or not search %}<p>No messages found.</p>{% endif %}{% endfor %}
+<footer class="row">{% if prev %}<a href="{{ prev }}">← Previous</a>{% endif %}{% if more %}<a href="{{ more }}">Next →</a>{% endif %}</footer>
+{% endblock %}

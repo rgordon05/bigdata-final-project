@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block body %}
+{% set title = 'Post message' if compose else ('Create account' if signup else 'Log in') %}
+<h1>{{ title }}</h1>
+<form class="panel" method="post">
+<input type="hidden" name="csrf" value="{{ session.csrf }}">
+{% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+{% if compose %}
+<label>Posting as @{{ session.name }}<textarea name="text" rows="6" required autofocus></textarea></label>
+{% else %}
+<label>Username<input name="username" maxlength="80" required autofocus value="{{ request.form.get('username','') }}"></label>
+<label>Password<input type="password" name="password" required></label>
+{% if signup %}<label>Repeat password<input type="password" name="confirm" required></label>{% endif %}
+{% endif %}
+<button class="primary">{{ title }}</button></form>
+{% endblock %}

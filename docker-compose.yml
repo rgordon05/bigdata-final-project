@@ -1,12 +1,28 @@
 services:
   db:
     build: ./services/postgres
-    env_file:
-      - .env
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: twitter
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/setup.sh}
     volumes:
       - ${HOME}/bigdata/final_project_pg:/var/lib/postgresql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d twitter"]
-      interval: 5s
+      interval: 3s
       timeout: 5s
-      retries: 20
+      retries: 40
+  web:
+    build: ./services/web
+    command: flask --app app run --host=0.0.0.0 --port=5000
+    environment:
+      PGHOST: db
+      PGDATABASE: twitter
+      PGUSER: chatter_web
+      PGPASSWORD: ${WEB_PASSWORD:?Run scripts/setup.sh}
+      SECRET_KEY: ${SECRET_KEY:?Run scripts/setup.sh}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DEV_PORT:-8505}:5000"

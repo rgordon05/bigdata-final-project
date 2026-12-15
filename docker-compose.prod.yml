@@ -1,0 +1,31 @@
+services:
+  db:
+    build: ./services/postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: twitter
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/setup.sh}
+    volumes:
+      - ${HOME}/bigdata/final_project_pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d twitter"]
+      interval: 3s
+      timeout: 5s
+      retries: 40
+  web:
+    build: ./services/web
+    environment:
+      PGHOST: db
+      PGDATABASE: twitter
+      PGUSER: chatter_web
+      PGPASSWORD: ${WEB_PASSWORD:?Run scripts/setup.sh}
+      SECRET_KEY: ${SECRET_KEY:?Run scripts/setup.sh}
+    depends_on:
+      db:
+        condition: service_healthy
+  nginx:
+    build: ./services/nginx
+    depends_on:
+      - web
+    ports:
+      - "${WEB_PORT:-1134}:80"

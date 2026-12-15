@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Chatter · CMC</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fa;color:#152842;font:16px/1.5 system-ui}
+main,nav{max-width:710px;margin:auto;padding:18px}header{background:#132945}nav,.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+nav a,nav button{color:white}nav b{font-size:22px;letter-spacing:-1px;color:#82ebdb;margin-right:auto}
+a,button{color:#076c77;font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+a:hover,button:hover{text-decoration:underline}button{background:none;border:none;padding:0}
+h1{letter-spacing:-1px;font-size:29px}article,.panel{background:white;padding:20px;margin:12px 0;border:1px solid #dbe3ea;border-radius:14px}
+time,small{color:#526983;font-size:13px}time{margin-left:auto}p,strong{overflow-wrap:anywhere}article p{white-space:pre-wrap;margin:8px 0 0}
+input,textarea{display:block;width:100%;padding:12px;border-radius:9px;border:1px solid #acbbc9;margin:5px 0 15px;font:inherit}
+input[type=search]{flex:1;margin:0;min-width:140px}.primary{background:#076c77;color:white;border-radius:10px;padding:11px 18px}
+mark{background:#ffed9f}.error{color:#aa2633}footer{padding:12px 0 30px}
+</style>
+<header><nav><b>Chatter</b><a href="/">Home</a><a href="/search">Search</a>
+{% if session.uid %}
+<a href="/create_message">New message</a>
+<form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ session.csrf }}"><button>Log out</button></form>
+{% else %}<a href="/login">Log in</a><a href="/create_account">Create account</a>{% endif %}
+</nav></header>
+<main>{% block body %}{% endblock %}</main></html>
