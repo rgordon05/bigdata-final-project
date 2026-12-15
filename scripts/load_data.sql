@@ -1,3 +1,8 @@
+-- Skip synthetic seeding after a successful real-data import.
+SELECT to_regnamespace('before_2021') IS NOT NULL AS real_data \gset
+\if :real_data
+\echo Keeping the imported 2021 dataset.
+\else
 \set ON_ERROR_STOP on
 \if :{?n}
 \else
@@ -30,8 +35,8 @@ FROM generate_series(1,:n) g(i)
 ON CONFLICT DO NOTHING;
 \endif
 -- Preserve original spellings for suggestions. Ignore numbers and very long strings.
-INSERT INTO words
-SELECT word FROM ts_stat($$SELECT to_tsvector('simple', text) FROM tweets$$)
+INSERT INTO words(word, ndoc)
+SELECT word, ndoc FROM ts_stat($$SELECT to_tsvector('simple', text) FROM tweets$$)
 WHERE word ~ '^[[:alpha:]]{3,48}$'
 ON CONFLICT DO NOTHING;
 COMMIT;
@@ -42,3 +47,5 @@ ANALYZE words;
 SELECT count(*) AS users FROM users;
 SELECT count(*) AS tweets FROM tweets;
 SELECT count(*) AS words FROM words;
+
+\endif

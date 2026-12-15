@@ -18,4 +18,18 @@ Production publishes Nginx on port 1134. To change it, set WEB_PORT in .env befo
 - SQL plans — `docker compose -f docker-compose.prod.yml exec -T web python - < scripts/plans.py`
 - Interactive database — `docker compose exec db psql -U postgres -d twitter`
 
-The script seeds negative IDs only if counts are short. Positive identity values are reserved for real signups and posts. Generated accounts have no credentials. Register a fresh username, log in, post, search and log out. CI runs both stacks with a reduced dataset. Use `SEED_ROWS=2000 bash scripts/setup.sh` for a quick first test on an empty development machine. Repeat with the default before grading. The installer never commits or pushes changes. Review the staged files and push to run Actions.
+The synthetic fallback seeds negative IDs only if counts are short and no archive has been imported. Positive identity values are reserved for real signups and posts. Generated accounts have no credentials. Register a fresh username, log in, post, search and log out. CI runs both stacks with a reduced dataset. Use `SEED_ROWS=2000 bash scripts/setup.sh` for a quick first test on an empty development machine. Repeat with the default before grading. The installer never commits or pushes changes. Review the staged files and push to run Actions.
+
+## Real 2021 course data
+
+After the initial setup on lambda, run `python3 scripts/switch_2021.py` from the project root.
+The importer reads the January 2021 geoTwitter course ZIP files, falling back to the
+read-only tweets_jsonb homework database when no ZIP files exist. It stops at one
+million distinct eligible authors, retaining their messages encountered up to that point.
+This is a sample in input order. It is not a random sample or the complete archive.
+The source data stays on lambda. Original tweet and author IDs are negated to keep
+positive IDs available for local posts and logins. Repeated handles receive a suffix
+when needed. Only manually registered accounts have passwords.
+The old tables stay in the restricted before_2021 schema. Rerunning the migration
+checks the result without switching twice. The development and production stacks
+use the same data directory. CI uses synthetic data on its own machine.

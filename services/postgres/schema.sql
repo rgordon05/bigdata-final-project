@@ -20,3 +20,4 @@ CREATE INDEX IF NOT EXISTS tweets_users_idx ON tweets(id_users);
 CREATE INDEX IF NOT EXISTS tweets_search_idx ON tweets USING rum(to_tsvector('english', text));
 CREATE TABLE IF NOT EXISTS words (word text PRIMARY KEY);
 CREATE INDEX IF NOT EXISTS words_trgm ON words USING gist(word gist_trgm_ops);
+ALTER TABLE words ADD COLUMN IF NOT EXISTS ndoc integer NOT NULL DEFAULT 1;

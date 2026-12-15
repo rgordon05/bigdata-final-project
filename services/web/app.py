@@ -129,14 +129,26 @@ SEARCH = """
 
 
 def suggest(cur, q):
-    for match in re.finditer(r"[^\W\d_]{3,48}", q.lower()):
-        term = match.group()
+    # Compare close spellings, even if the query itself occurs in tweets.
+    for match in re.finditer(r"[^\W\d_]{3,48}", q):
+        term = match.group().lower()
         cur.execute("""
-            SELECT word FROM words WHERE word %% %s
-            ORDER BY word <-> %s LIMIT 1
-        """, (term, term))
+            WITH candidates AS MATERIALIZED (
+                SELECT word, ndoc, similarity(word, %(term)s) AS score
+                FROM words
+                WHERE word %% %(term)s AND word <> %(term)s
+                  AND abs(length(word) - length(%(term)s)) <= 2
+                ORDER BY word <-> %(term)s LIMIT 40
+            )
+            SELECT word FROM candidates
+            WHERE score >= 0.35
+              AND ndoc >= 2
+              AND ndoc >= 10 * COALESCE(
+                  (SELECT ndoc FROM words WHERE word = %(term)s), 0)
+            ORDER BY score * ln(1 + ndoc) DESC, word LIMIT 1
+        """, {'term': term})
         row = cur.fetchone()
-        if row and row['word'] != term:
+        if row:
             return q[:match.start()] + row['word'] + q[match.end():]
 
 

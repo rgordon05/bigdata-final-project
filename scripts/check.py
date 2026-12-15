@@ -31,7 +31,7 @@ visit('/search?query=hello%20world')
 results = visit('/search?query=baseball')
 assert results.count('<article>') == 20 and '<mark>' in results
 assert 'Next →' in results and 'Previous' in visit('/search?query=baseball&page=2')
-assert 'baseball' in visit('/search?query=basebal')
+assert '>baseball</a>' in visit('/search?query=basebal')
 print('PASS feed, pagination, search, highlighting and spelling')
 name = 'check_' + secrets.token_hex(7)
 pw = secrets.token_hex(20)
