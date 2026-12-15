@@ -1,0 +1,12 @@
+services:
+  db:
+    build: ./services/postgres
+    env_file:
+      - .env
+    volumes:
+      - ${HOME}/bigdata/final_project_pg:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d twitter"]
+      interval: 5s
+      timeout: 5s
+      retries: 20

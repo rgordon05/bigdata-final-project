@@ -1,0 +1,28 @@
+# Environment variables and credentials
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+
+# Database files
+pgdata/
+*.dump
+*.sqlite3
+
+# Data files
+*.zip
+*.csv
+*.tsv
+
+# Logs
+*.log
+
+# Editor files
+*.swp
+*.swo
